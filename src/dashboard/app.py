@@ -1,208 +1,199 @@
-"""
-Member 3 — Task 3: Main Streamlit Dashboard Entry Point
-Run locally with: streamlit run src/dashboard/app.py
-"""
 
+import json
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
-import numpy as np
 import pandas as pd
 import streamlit as st
 
-# Ensure repository root is importable
-ROOT_DIR = Path(__file__).resolve().parents[2]
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+ROOT = Path(__file__).resolve().parents[2]
 
-from src.dashboard.components import (
-    DEFAULT_STORAGE_DIR,
-    _load_real_model_services,
-    get_strictly_verified_records,
-    run_monitoring_cycle,
-)
-from src.dashboard.pages import overview, model_monitoring, campaigns
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+URL_FILE = ROOT / "data" / "processed" / "consolidated_urls.csv"
+RESULT_FILE = ROOT / "data" / "monitoring_results" / "weekly_results.json"
+
+
+def load_record_counts():
+    if not URL_FILE.exists():
+        return None, None, None
+
+    df = pd.read_csv(URL_FILE)
+
+    if "url" not in df.columns:
+        return None, None, None
+
+    total = int(df["url"].notna().sum())
+
+    label_column = next(
+        (col for col in ["label", "labels", "class", "category", "target"]
+         if col in df.columns),
+        None
+    )
+
+    if label_column is None:
+        return None, None, total
+
+    labels = df[label_column].astype(str).str.lower().str.strip()
+
+    phishing = int(labels.str.contains("phishing", na=False).sum())
+    benign_candidate = int(labels.str.contains("benign", na=False).sum())
+
+    return phishing, benign_candidate, total
+
+
+def load_accuracies():
+    if not RESULT_FILE.exists():
+        return None, None
+
+    with open(RESULT_FILE, "r", encoding="utf-8") as f:
+        history = json.load(f)
+
+    if isinstance(history, dict):
+        history = history.get("history", history.get("results", []))
+
+    valid = [
+        item for item in history
+        if isinstance(item, dict)
+        and int(item.get("evaluated_samples", 0) or 0) > 0
+        and isinstance(item.get("frozen_metrics"), dict)
+        and isinstance(item.get("adaptive_metrics"), dict)
+        and item["frozen_metrics"].get("accuracy") is not None
+        and item["adaptive_metrics"].get("accuracy") is not None
+    ]
+
+    if not valid:
+        return None, None
+
+    latest = valid[-1]
+
+    frozen = float(latest["frozen_metrics"]["accuracy"])
+    adaptive = float(latest["adaptive_metrics"]["accuracy"])
+
+    if frozen <= 1:
+        frozen *= 100
+    if adaptive <= 1:
+        adaptive *= 100
+
+    return frozen, adaptive
+
+
+@st.cache_resource
+def load_phishing_model():
+    from src.models.tfidf_model.service import PhishingModelService
+    return PhishingModelService()
+
+
+def normalize_url(raw_url):
+    value = raw_url.strip()
+
+    if not value:
+        raise ValueError("Enter a URL first.")
+
+    if any(char.isspace() for char in value):
+        raise ValueError("The URL cannot contain spaces.")
+
+    if "://" not in value:
+        value = "https://" + value
+
+    parsed = urlsplit(value)
+
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
+        raise ValueError("Enter a valid HTTP or HTTPS URL.")
+
+    if parsed.username or parsed.password:
+        raise ValueError("URLs containing embedded credentials are not accepted.")
+
+    return value
+
 
 st.set_page_config(
-    page_title="Adaptive Phishing URL Threat Monitor",
+    page_title="Live Phishing Detection",
     page_icon="🛡️",
-    layout="wide",
+    layout="wide"
 )
 
+st.title("Live Phishing Detection Dashboard")
 
-class _LocalTestModelAdapter:
-    """
-    Demo fallback RandomForest adapter used only when PhishingModelService
-    is not yet available in src/models/. Explicitly flagged with is_demo = True.
-    """
+if st.button("Refresh Dashboard"):
+    st.rerun()
 
-    def __init__(self, seed: int = 42, adaptive: bool = False):
-        from sklearn.ensemble import RandomForestClassifier
+phishing_count, benign_count, total_urls = load_record_counts()
+frozen_accuracy, adaptive_accuracy = load_accuracies()
 
-        self.is_demo = True
-        self.adaptive = adaptive
-        rng = np.random.default_rng(seed)
-        X_legit = rng.normal(loc=0.2, scale=0.35, size=(120, 35))
-        X_phish = rng.normal(loc=0.75, scale=0.35, size=(120, 35))
-        X_train = np.vstack([X_legit, X_phish])
-        y_train = np.array([0] * 120 + [1] * 120)
-        self.clf = RandomForestClassifier(n_estimators=25, random_state=seed)
-        self.clf.fit(X_train, y_train)
+st.subheader("URL Dataset Overview")
 
-    def predict(self, urls, features):
-        preds = self.clf.predict(features)
-        return ["phishing" if p == 1 else "legitimate" for p in preds]
+col1, col2, col3 = st.columns(3)
 
-    def predict_with_details(self, urls, features):
-        probs = self.clf.predict_proba(features)
-        preds = self.clf.predict(features)
-        results = []
-        for idx, url in enumerate(urls):
-            pred_label = "phishing" if preds[idx] == 1 else "legitimate"
-            conf = float(np.max(probs[idx]))
-            emb = np.asarray(features[idx][:16], dtype=float).tolist()
-            results.append({
-                "url": url,
-                "prediction": pred_label,
-                "confidence": conf,
-                "fused_embedding": emb,
-            })
-        return results
+col1.metric(
+    "Phishing Records",
+    f"{phishing_count:,}" if phishing_count is not None else "N/A"
+)
 
-    def selective_finetune(self, verified_batch: pd.DataFrame):
-        clean_batch = get_strictly_verified_records(verified_batch)
-        if clean_batch.empty:
-            return
-        X_new = np.vstack(clean_batch["features"].tolist())
-        y_new = [1 if str(v).lower() in {"phishing", "1", "true"} else 0 for v in clean_batch["label"]]
-        if len(set(y_new)) >= 2:
-            self.clf.fit(X_new, y_new)
+col2.metric(
+    "Benign-Candidate Records",
+    f"{benign_count:,}" if benign_count is not None else "N/A"
+)
 
+col3.metric(
+    "Total URLs",
+    f"{total_urls:,}" if total_urls is not None else "N/A"
+)
 
-def _generate_sample_weekly_batch(week_num: int, n_samples: int = 40) -> pd.DataFrame:
-    """
-    Create a synthetic demo batch matching the team's Integration Contract,
-    including verified ground-truth records and unverified Tranco candidates.
-    """
-    rng = np.random.default_rng(100 + week_num)
-    shift = 0.0 if week_num <= 2 else 0.45 * (week_num - 2)
+st.subheader("Model Performance")
 
-    records = []
-    for i in range(n_samples):
-        if i >= n_samples - 4:
-            feats = rng.normal(loc=0.22, scale=0.35, size=35)
-            source = "Tranco"
-            url = f"https://www.unverified-candidate-{week_num}-{i}.org/index"
-            label = "benign_candidate"
-            label_verified = False
-        elif i % 2 == 0:
-            feats = rng.normal(loc=0.75 + shift, scale=0.35, size=35)
-            source = "PhishTank" if i % 4 == 0 else "OpenPhish"
-            tld = "xyz" if week_num >= 3 else "tk"
-            url = f"http://secure-login-verify-{week_num}-{i}.paypa1-alert.{tld}/auth/update.php"
-            label = "phishing"
-            label_verified = True
+col4, col5 = st.columns(2)
+
+col4.metric(
+    "Frozen Model Accuracy",
+    f"{frozen_accuracy:.2f}%" if frozen_accuracy is not None else "N/A"
+)
+
+col5.metric(
+    "Adaptive Model Accuracy",
+    f"{adaptive_accuracy:.2f}%" if adaptive_accuracy is not None else "N/A"
+)
+
+st.divider()
+st.subheader("Live URL Check")
+
+with st.form("live_url_check"):
+    url_input = st.text_input(
+        "Enter a URL to check",
+        placeholder="https://example.com/login"
+    )
+    submitted = st.form_submit_button("Check URL")
+
+if submitted:
+    try:
+        checked_url = normalize_url(url_input)
+        model = load_phishing_model()
+        result = model.predict_with_details([checked_url])[0]
+
+        prediction = str(result["prediction"]).strip().lower()
+        confidence = float(result["confidence"])
+        phishing_probability = float(result["phishing_probability"])
+        benign_probability = float(result["benign_probability"])
+
+        st.markdown("#### Analysis Result")
+        st.code(checked_url, language=None)
+
+        result_col, confidence_col = st.columns(2)
+
+        if prediction == "phishing":
+            result_col.error("PHISHING URL DETECTED")
+        elif prediction == "legitimate":
+            result_col.success("LEGITIMATE URL")
         else:
-            feats = rng.normal(loc=0.20, scale=0.35, size=35)
-            source = "Tranco"
-            url = f"https://www.trusted-site-{i}.org/home"
-            label = "legitimate"
-            label_verified = True
+            raise ValueError(f"Unexpected model prediction: {prediction}")
 
-        records.append({
-            "url": url,
-            "source": source,
-            "first_seen": f"2026-12-{(week_num % 28) + 1:02d}T10:00:00Z",
-            "label": label,
-            "label_verified": label_verified,
-            "features": feats.tolist(),
-        })
-    return pd.DataFrame(records)
+        confidence_col.metric("Model Confidence", f"{confidence:.2%}")
 
+        prob1, prob2 = st.columns(2)
+        prob1.metric("Phishing Probability", f"{phishing_probability:.2%}")
+        prob2.metric("Legitimate Probability", f"{benign_probability:.2%}")
 
-def _get_models():
-    if "frozen_model" not in st.session_state or "adaptive_model" not in st.session_state:
-        real_frozen, real_adaptive = _load_real_model_services()
-        if real_frozen is not None and real_adaptive is not None:
-            st.session_state["frozen_model"] = real_frozen
-            st.session_state["adaptive_model"] = real_adaptive
-            st.session_state["using_real_model"] = True
-        else:
-            st.session_state["frozen_model"] = _LocalTestModelAdapter(seed=42, adaptive=False)
-            st.session_state["adaptive_model"] = _LocalTestModelAdapter(seed=42, adaptive=True)
-            st.session_state["using_real_model"] = False
-    return st.session_state["frozen_model"], st.session_state["adaptive_model"]
-
-
-def main():
-    frozen_model, adaptive_model = _get_models()
-    using_real_model = bool(st.session_state.get("using_real_model", False))
-
-    with st.sidebar:
-        st.header("Navigation")
-        selected_page = st.radio(
-            "Go to",
-            options=["Overview", "Model Monitoring & Drift", "Campaigns & Novelty"],
-        )
-
-        st.divider()
-        st.header("Pipeline Controls")
-
-        if using_real_model:
-            st.success("LIVE MODEL READY — Connected to `PhishingModelService`")
-        else:
-            st.warning(
-                "DEMO MODE — Real `src/models` `PhishingModelService` not found; "
-                "using synthetic RandomForest fallback."
-            )
-
-        if "cycle_count" not in st.session_state:
-            st.session_state["cycle_count"] = 0
-
-        if st.button("▶️ Run Demo Monitoring Cycle (Synthetic Batch)", use_container_width=True):
-            st.session_state["cycle_count"] += 1
-            wk = st.session_state["cycle_count"]
-            sample_df = _generate_sample_weekly_batch(week_num=wk)
-            result = run_monitoring_cycle(
-                weekly_batch=sample_df,
-                week_id=f"Week {wk}",
-                frozen_model=frozen_model,
-                adaptive_model=adaptive_model,
-                is_demo=True,
-                storage_dir=DEFAULT_STORAGE_DIR,
-            )
-            st.info(
-                f"[DEMO] Completed {result['week_id']} | Drift: {result['drift']['drift_score']:.3f} | "
-                f"Retrained: {result['drift']['retraining_triggered']} | "
-                f"Eval Samples: {result['evaluation']['evaluated_samples']} "
-                f"({result['evaluation']['evaluation_split']})"
-            )
-
-        if st.button("🗑️ Reset Stored Dashboard Data", use_container_width=True):
-            artifact_names = (
-                "weekly_results.json",
-                "recent_scans.json",
-                "campaign_results.json",
-                "reference_stats.npz",
-                "reference_meta.json",
-                "demo_reference_stats.npz",
-                "demo_reference_meta.json",
-            )
-            for fname in artifact_names:
-                fpath = DEFAULT_STORAGE_DIR / fname
-                if fpath.exists():
-                    fpath.unlink()
-            st.session_state["cycle_count"] = 0
-            st.info("Cleared persisted monitoring results and baseline metadata.")
-            st.rerun()
-
-    if selected_page == "Overview":
-        overview.render(DEFAULT_STORAGE_DIR)
-    elif selected_page == "Model Monitoring & Drift":
-        model_monitoring.render(DEFAULT_STORAGE_DIR)
-    elif selected_page == "Campaigns & Novelty":
-        campaigns.render(DEFAULT_STORAGE_DIR)
-
-
-if __name__ == "__main__":
-    main()
+    except Exception as error:
+        st.error(f"Unable to analyze URL: {error}")

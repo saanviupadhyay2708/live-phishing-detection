@@ -1,0 +1,122 @@
+[
+  {
+    "window": "Dec 14",
+    "url": "http://secure-login-verify-804.paypa1-alert.xyz/auth/update.php",
+    "source": "PhishTank",
+    "first_seen": "2026-Dec 14T09:15:00Z",
+    "prediction": "phishing",
+    "phishing_probability": 0.974,
+    "confidence": 0.974,
+    "cluster_id": "campaign_01",
+    "is_new_campaign": true,
+    "novelty_score": 0.86
+  },
+  {
+    "window": "Dec 14",
+    "url": "https://www.reuters.com/technology/cybersecurity/report-19",
+    "source": "Tranco",
+    "first_seen": "2026-Dec 14T09:15:00Z",
+    "prediction": "legitimate",
+    "phishing_probability": 0.009,
+    "confidence": 0.991,
+    "cluster_id": "benign_pool",
+    "is_new_campaign": false,
+    "novelty_score": 0.04
+  },
+  {
+    "window": "Dec 14",
+    "url": "https://microsoft-365-session-check-412.top/sso/login",
+    "source": "OpenPhish",
+    "first_seen": "2026-Dec 14T09:15:00Z",
+    "prediction": "phishing",
+    "phishing_probability": 0.962,
+    "confidence": 0.962,
+    "cluster_id": "campaign_02",
+    "is_new_campaign": true,
+    "novelty_score": 0.81
+  },
+  {
+    "window": "Dec 14",
+    "url": "https://docs.python.org/3/library/pathlib.html",
+    "source": "Tranco",
+    "first_seen": "2026-Dec 14T09:15:00Z",
+    "prediction": "legitimate",
+    "phishing_probability": 0.005,
+    "confidence": 0.995,
+    "cluster_id": "benign_pool",
+    "is_new_campaign": false,
+    "novelty_score": 0.02
+  },
+  {
+    "window": "Dec 14",
+    "url": "http://dhl-express-parcel-customs-902.xyz/track/confirm",
+    "source": "PhishTank",
+    "first_seen": "2026-Dec 14T09:15:00Z",
+    "prediction": "phishing",
+    "phishing_probability": 0.948,
+    "confidence": 0.948,
+    "cluster_id": "campaign_01",
+    "is_new_campaign": true,
+    "novelty_score": 0.79
+  },
+  {
+    "window": "Dec 14",
+    "url": "https://github.com/trending/python?since=daily",
+    "source": "Tranco",
+    "first_seen": "2026-Dec 14T09:15:00Z",
+    "prediction": "legitimate",
+    "phishing_probability": 0.011,
+    "confidence": 0.989,
+    "cluster_id": "benign_pool",
+    "is_new_campaign": false,
+    "novelty_score": 0.05
+  },
+  {
+    "window": "Dec 07",
+    "url": "https://hdfc-netbanking-kyc-update-331.top/verify/otp",
+    "source": "OpenPhish",
+    "first_seen": "2026-Dec 07T09:15:00Z",
+    "prediction": "phishing",
+    "phishing_probability": 0.955,
+    "confidence": 0.955,
+    "cluster_id": "campaign_03",
+    "is_new_campaign": false,
+    "novelty_score": 0.34
+  },
+  {
+    "window": "Dec 07",
+    "url": "https://stackoverflow.com/questions/7841209/pandas",
+    "source": "Tranco",
+    "first_seen": "2026-Dec 07T09:15:00Z",
+    "prediction": "legitimate",
+    "phishing_probability": 0.007,
+    "confidence": 0.993,
+    "cluster_id": "benign_pool",
+    "is_new_campaign": false,
+    "novelty_score": 0.03
+  },
+  {
+    "window": "Nov 30",
+    "url": "http://appleid-security-locked-774.net/support/unlock",
+    "source": "PhishTank",
+    "first_seen": "2026-Nov 30T09:15:00Z",
+    "prediction": "phishing",
+    "phishing_probability": 0.931,
+    "confidence": 0.931,
+    "cluster_id": "campaign_04",
+    "is_new_campaign": false,
+    "novelty_score": 0.28
+  },
+  {
+    "window": "Nov 23",
+    "url": "https://www.cloudflare.com/learning/security/threats/",
+    "source": "Tranco",
+    "first_seen": "2026-Nov 23T09:15:00Z",
+    "prediction": "legitimate",
+    "phishing_probability": 0.01,
+    "confidence": 0.99,
+    "cluster_id": "benign_pool",
+    "is_new_campaign": false,
+    "novelty_score": 0.04
+  }
+]

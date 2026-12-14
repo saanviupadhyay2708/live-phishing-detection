@@ -26,3 +26,6 @@ data/metadata/
 # OS and editor files
 .DS_Store
 .vscode/
+
+data/integration_test/
+data/integrated_monitoring/

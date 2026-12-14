@@ -1,0 +1,226 @@
+[
+  {
+    "week_id": "Dec 14 (23:49)",
+    "timestamp": "2026-12-14T18:19:43.102355+00:00",
+    "frozen_metrics": {
+      "accuracy": 0.965,
+      "precision": 0.9697,
+      "recall": 0.96,
+      "f1_score": 0.9648
+    },
+    "adaptive_metrics": {
+      "accuracy": 0.965,
+      "precision": 0.9697,
+      "recall": 0.96,
+      "f1_score": 0.9648
+    },
+    "drift_score": 0.0,
+    "retraining_triggered": false,
+    "latent_drift": 0.0,
+    "confidence_drift": 0.0,
+    "drift_detected": false,
+    "urls_scanned": 200,
+    "phishing_detected": 99,
+    "active_campaigns": 47,
+    "novel_campaigns": 4,
+    "evaluated_samples": 200
+  },
+  {
+    "week_id": "Dec 15 (00:12)",
+    "timestamp": "2026-12-14T18:42:08.997268+00:00",
+    "frozen_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "adaptive_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "drift_score": 0.0,
+    "retraining_triggered": false,
+    "mode": "live",
+    "is_demo": false,
+    "latent_drift": 0.0,
+    "confidence_drift": 0.0,
+    "drift_detected": false,
+    "baseline_initialized": false,
+    "baseline_source": "persisted_baseline",
+    "baseline_initialized_at": null,
+    "evaluation_split": "weekly_verified_no_retrain",
+    "train_eval_disjoint": true,
+    "urls_scanned": 200,
+    "phishing_detected": 99,
+    "active_campaigns": 47,
+    "novel_campaigns": 4,
+    "evaluated_samples": 0
+  },
+  {
+    "week_id": "Dec 15 (00:16)",
+    "timestamp": "2026-12-14T18:46:01.098336+00:00",
+    "frozen_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "adaptive_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "drift_score": 0.0,
+    "retraining_triggered": false,
+    "mode": "live",
+    "is_demo": false,
+    "latent_drift": 0.0,
+    "confidence_drift": 0.0,
+    "drift_detected": false,
+    "baseline_initialized": false,
+    "baseline_source": "persisted_baseline",
+    "baseline_initialized_at": null,
+    "evaluation_split": "weekly_verified_no_retrain",
+    "train_eval_disjoint": true,
+    "urls_scanned": 200,
+    "phishing_detected": 99,
+    "active_campaigns": 47,
+    "novel_campaigns": 4,
+    "evaluated_samples": 0
+  },
+  {
+    "week_id": "Dec 15 (00:22)",
+    "timestamp": "2026-12-14T18:52:50.350265+00:00",
+    "frozen_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "adaptive_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "drift_score": 0.0,
+    "retraining_triggered": false,
+    "mode": "live",
+    "is_demo": false,
+    "latent_drift": 0.0,
+    "confidence_drift": 0.0,
+    "drift_detected": false,
+    "baseline_initialized": false,
+    "baseline_source": "persisted_baseline",
+    "baseline_initialized_at": null,
+    "evaluation_split": "weekly_verified_no_retrain",
+    "train_eval_disjoint": true,
+    "urls_scanned": 200,
+    "phishing_detected": 99,
+    "active_campaigns": 47,
+    "novel_campaigns": 4,
+    "evaluated_samples": 0
+  },
+  {
+    "week_id": "Dec 15 (00:37)",
+    "timestamp": "2026-12-14T19:07:30.804884+00:00",
+    "frozen_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "adaptive_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "drift_score": 0.0,
+    "retraining_triggered": false,
+    "mode": "live",
+    "is_demo": false,
+    "latent_drift": 0.0,
+    "confidence_drift": 0.0,
+    "drift_detected": false,
+    "baseline_initialized": false,
+    "baseline_source": "persisted_baseline",
+    "baseline_initialized_at": null,
+    "evaluation_split": "weekly_verified_no_retrain",
+    "train_eval_disjoint": true,
+    "urls_scanned": 200,
+    "phishing_detected": 99,
+    "active_campaigns": 47,
+    "novel_campaigns": 4,
+    "evaluated_samples": 0
+  },
+  {
+    "week_id": "Dec 15 (00:43)",
+    "timestamp": "2026-12-14T19:13:39.921321+00:00",
+    "frozen_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "adaptive_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "drift_score": 0.0,
+    "retraining_triggered": false,
+    "mode": "live",
+    "is_demo": false,
+    "latent_drift": 0.0,
+    "confidence_drift": 0.0,
+    "drift_detected": false,
+    "baseline_initialized": false,
+    "baseline_source": "persisted_baseline",
+    "baseline_initialized_at": null,
+    "evaluation_split": "weekly_verified_no_retrain",
+    "train_eval_disjoint": true,
+    "urls_scanned": 200,
+    "phishing_detected": 99,
+    "active_campaigns": 47,
+    "novel_campaigns": 4,
+    "evaluated_samples": 0
+  },
+  {
+    "week_id": "Dec 15 (00:55)",
+    "timestamp": "2026-12-14T19:25:08.447930+00:00",
+    "frozen_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "adaptive_metrics": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0
+    },
+    "drift_score": 0.0,
+    "retraining_triggered": false,
+    "mode": "live",
+    "is_demo": false,
+    "latent_drift": 0.0,
+    "confidence_drift": 0.0,
+    "drift_detected": false,
+    "baseline_initialized": false,
+    "baseline_source": "persisted_baseline",
+    "baseline_initialized_at": null,
+    "evaluation_split": "weekly_verified_no_retrain",
+    "train_eval_disjoint": true,
+    "urls_scanned": 200,
+    "phishing_detected": 99,
+    "active_campaigns": 47,
+    "novel_campaigns": 4,
+    "evaluated_samples": 0
+  }
+]

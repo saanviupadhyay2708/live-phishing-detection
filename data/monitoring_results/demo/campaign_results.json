@@ -1,0 +1,47 @@
+[
+  {
+    "window": "Dec 14",
+    "url": "http://secure-login-verify-804.paypa1-alert.xyz/auth/update.php",
+    "source": "PhishTank",
+    "cluster_id": "campaign_01",
+    "is_new_campaign": true,
+    "novelty_score": 0.86,
+    "first_detected": "2026-Dec 14 09:15:00"
+  },
+  {
+    "window": "Dec 14",
+    "url": "https://microsoft-365-session-check-412.top/sso/login",
+    "source": "OpenPhish",
+    "cluster_id": "campaign_02",
+    "is_new_campaign": true,
+    "novelty_score": 0.81,
+    "first_detected": "2026-Dec 14 09:15:00"
+  },
+  {
+    "window": "Dec 14",
+    "url": "http://dhl-express-parcel-customs-902.xyz/track/confirm",
+    "source": "PhishTank",
+    "cluster_id": "campaign_01",
+    "is_new_campaign": true,
+    "novelty_score": 0.79,
+    "first_detected": "2026-Dec 14 09:15:00"
+  },
+  {
+    "window": "Dec 07",
+    "url": "https://hdfc-netbanking-kyc-update-331.top/verify/otp",
+    "source": "OpenPhish",
+    "cluster_id": "campaign_03",
+    "is_new_campaign": false,
+    "novelty_score": 0.34,
+    "first_detected": "2026-Dec 07 09:15:00"
+  },
+  {
+    "window": "Nov 30",
+    "url": "http://appleid-security-locked-774.net/support/unlock",
+    "source": "PhishTank",
+    "cluster_id": "campaign_04",
+    "is_new_campaign": false,
+    "novelty_score": 0.28,
+    "first_detected": "2026-Nov 30 09:15:00"
+  }
+]

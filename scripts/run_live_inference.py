@@ -80,6 +80,14 @@ model = keras.models.load_model(
     compile=False,
 )
 
+embedding_model = keras.Model(
+    inputs=model.inputs,
+    outputs=[
+        model.output,
+        model.get_layer("fusion_dense").output
+    ]
+)
+
 scaler = joblib.load(SCALER_PATH)
 
 with open(TLD_PATH, "r", encoding="utf-8") as f:
@@ -310,6 +318,7 @@ structural_array = np.asarray(
 )
 
 probabilities = []
+embeddings = []
 
 BATCH_SIZE = 256
 
@@ -319,7 +328,7 @@ for start in range(0, len(valid_rows), BATCH_SIZE):
     batch_chars = char_array[start:end]
     batch_struct = structural_array[start:end]
 
-    output = model(
+    output, latent_vectors = embedding_model(
         {
             "url_chars": batch_chars,
             "struct_features": batch_struct,
@@ -329,6 +338,8 @@ for start in range(0, len(valid_rows), BATCH_SIZE):
 
     batch_probs = np.asarray(output).reshape(-1)
     probabilities.extend(batch_probs.tolist())
+    batch_embeddings = np.asarray(latent_vectors)
+    embeddings.extend(batch_embeddings.tolist())
 
     print(f"Predicted: {end}/{len(valid_rows)}")
 
@@ -340,6 +351,14 @@ for start in range(0, len(valid_rows), BATCH_SIZE):
 results = df.iloc[valid_rows].copy()
 
 results["phishing_probability"] = probabilities
+
+results["confidence"] = np.maximum(
+    results["phishing_probability"],
+    1.0 - results["phishing_probability"]
+)
+
+results["embedding"] = embeddings
+results["model_version"] = "hybrid_full_v2_seed42_v1"
 
 results["predicted_label"] = np.where(
     results["phishing_probability"] >= 0.5,
@@ -356,6 +375,16 @@ timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 output_csv = OUTPUT_DIR / f"live_predictions_{timestamp}.csv"
 
 results.to_csv(output_csv, index=False)
+
+output_json = OUTPUT_DIR / f"live_predictions_{timestamp}.json"
+
+results.to_json(
+    output_json,
+    orient="records",
+    indent=2
+)
+
+print("Prediction JSON saved to:", output_json)
 
 
 # --------------------------------------------------

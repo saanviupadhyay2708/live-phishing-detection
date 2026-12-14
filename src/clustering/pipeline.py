@@ -119,7 +119,7 @@ def process_prediction_results(
                     if similarity is not None
                     else None
                 ),
-                "is_new_campaign": False,
+                "is_new_campaign": cluster_result.get("is_new_campaign", False),
             })
 
         output.append(result)
